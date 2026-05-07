@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phones Shop</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #b78dd6 0%, #8e6bb8 50%, #a87cc9 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    color: #1a1a1a;
+  }
+
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::before { background: rgba(216, 180, 240, 0.55); top: -100px; left: -100px; }
+  body::after  { background: rgba(255, 200, 230, 0.4);  bottom: -120px; right: -120px; }
+
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    margin: 20px auto;
+    background: #1a1a1a;
+    border-radius: 48px;
+    padding: 10px;
+    box-shadow: 0 0 0 2px #2a2a2a, 0 25px 60px rgba(0,0,0,0.35), 0 10px 25px rgba(0,0,0,0.2);
+    z-index: 1;
+  }
+
+  .phone-screen {
+    position: relative;
+    background: #fff;
+    border-radius: 38px;
+    overflow: hidden;
+    height: 780px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .status-bar {
+    background: #cfe1f8;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #1a1a1a;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .status-bar .time { letter-spacing: 0.3px; }
+
+  .notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 32px;
+    background: #1a1a1a;
+    border-radius: 20px;
+  }
+
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .status-icons svg { display: block; }
+
+  .header { background: #cfe1f8; padding: 8px 16px 18px; flex-shrink: 0; }
+
+  .header-bar {
+    background: #fff;
+    border-radius: 28px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .menu-icon, .search-icon {
+    background: none; border: none; cursor: pointer; padding: 6px;
+    display: flex; align-items: center;
+  }
+  .menu-icon svg, .search-icon svg { width: 22px; height: 22px; color: #1a1a1a; }
+
+  .header-title { font-size: 17px; font-weight: 500; color: #555; }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    background: #fff;
+    -webkit-overflow-scrolling: touch;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  .catalog {
+    padding: 16px 14px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 14px;
+    height: 100%;
+  }
+
+  .product-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    border: 1px solid #f0f0f0;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    min-height: 0;
+  }
+  .product-card:active { transform: scale(0.97); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+
+  .product-card img {
+    width: 100%;
+    max-width: 100px;
+    height: 110px;
+    object-fit: contain;
+    margin-bottom: 6px;
+  }
+  .product-card .name { font-size: 13px; font-weight: 500; color: #222; text-align: center; }
+
+  .details-page { padding: 0 18px 20px; display: flex; flex-direction: column; }
+
+  .details-card {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    border: 1px solid #f0f0f0;
+    padding: 18px 22px 22px;
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .details-card .product-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+
+  .details-card .product-image {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    margin-bottom: 14px;
+    transition: opacity 0.25s ease, transform 0.3s ease;
+  }
+  .details-card .product-image.swap { opacity: 0; transform: scale(0.95); }
+
+  .option-section { width: 100%; margin-bottom: 12px; }
+
+  .option-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+
+  .colors { display: flex; gap: 14px; }
+  .color-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .color-dot.active { border-color: #1a1a1a; transform: scale(1.05); }
+  .color-dot[data-color="navy"]   { background: #2c3e57; }
+  .color-dot[data-color="orange"] { background: #e8742a; }
+  .color-dot[data-color="gray"]   { background: #8a8a8a; }
+  .color-dot[data-color="white"]  { background: #f4f4f4; border: 2px solid #ddd; }
+
+  .sims { display: flex; gap: 14px; }
+  .sim {
+    width: 54px; height: 42px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  .sim.active {
+    border-color: #4d8eea;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(77,142,234,0.3);
+  }
+  .sim[data-sim="yellow"] { background: linear-gradient(135deg, #f4d27a 0%, #e0a83a 100%); }
+  .sim[data-sim="green"]  { background: linear-gradient(135deg, #a3d977 0%, #6bb33d 100%); }
+  .sim[data-sim="blue"]   {
+    background: linear-gradient(135deg, #f4d27a 0%, #e0a83a 100%);
+    border: 2px solid #4d8eea;
+  }
+  .sim::before {
+    content: "";
+    position: absolute;
+    width: 22px; height: 18px;
+    background:
+      linear-gradient(#b8861f,#b8861f) center/100% 2px no-repeat,
+      linear-gradient(#b8861f,#b8861f) center 5px/100% 2px no-repeat,
+      linear-gradient(#b8861f,#b8861f) center 9px/100% 2px no-repeat,
+      linear-gradient(#b8861f,#b8861f) center 13px/100% 2px no-repeat,
+      #d4a73a;
+    border-radius: 3px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0.85;
+  }
+
+  .storages { display: flex; gap: 12px; }
+  .storage-pill {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #e0e0e0;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .storage-pill.active {
+    background: #cfe1f8;
+    border-color: #cfe1f8;
+    color: #1a1a1a;
+  }
+
+  .primary-btn {
+    margin-top: 20px;
+    width: 90%;
+    align-self: center;
+    background: #cfe1f8;
+    border: none;
+    border-radius: 14px;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(120,160,220,0.2);
+    font-family: inherit;
+  }
+  .primary-btn:active { transform: scale(0.98); background: #b8d2f0; }
+
+  .confirm-page { padding: 24px 22px 20px; display: flex; flex-direction: column; }
+
+  .order-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .order-thumb {
+    width: 100px; height: 100px;
+    background: #f0f4fb;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .order-thumb img { width: 80px; height: 80px; object-fit: contain; }
+
+  .order-info .order-title { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .order-info .order-spec  { font-size: 13px; color: #666; line-height: 1.5; }
+
+  .form-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    cursor: pointer;
+    background: #fff;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+  }
+  .form-field:hover  { border-color: #cfe1f8; }
+  .form-field:active { background: #f8fafe; }
+  .form-field.filled { border-color: #cfe1f8; background: #f8fafe; }
+  .form-field svg    { width: 22px; height: 22px; color: #1a1a1a; flex-shrink: 0; }
+
+  .field-text {
+    flex: 1;
+    font-size: 15px;
+    color: #999;
+    font-family: inherit;
+    min-height: 18px;
+    word-break: break-all;
+  }
+  .form-field.filled .field-text { color: #333; }
+
+  .field-text.typing::after {
+    content: "|";
+    animation: blink 0.7s infinite;
+    margin-left: 1px;
+    color: #4d8eea;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    50.01%, 100% { opacity: 0; }
+  }
+
+  .confirm-page .primary-btn { margin-top: 30px; }
+
+  .delivery-page {
+    padding: 30px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+  }
+
+  .delivery-car {
+    width: 260px;
+    height: auto;
+    margin-bottom: 20px;
+    animation: carBounce 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
+  }
+
+  @keyframes carBounce {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    25%      { transform: translateY(-8px) rotate(1deg); }
+    50%      { transform: translateY(0) rotate(-1deg); }
+    75%      { transform: translateY(-4px) rotate(1deg); }
+  }
+
+  .road {
+    width: 240px;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, #cfe1f8 0 14px, transparent 14px 28px);
+    margin-bottom: 28px;
+    border-radius: 2px;
+    animation: roadMove 0.8s linear infinite;
+  }
+  @keyframes roadMove {
+    from { background-position: 0 0; }
+    to   { background-position: -28px 0; }
+  }
+
+  .delivery-text {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+  .delivery-sub {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 30px;
+  }
+  .delivery-page .primary-btn { margin-top: 0; width: 80%; }
+
+  .nav-bar {
+    background: #cfe1f8;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 14px;
+    flex-shrink: 0;
+    border-top: 1px solid rgba(0,0,0,0.04);
+  }
+  .nav-bar button {
+    background: none; border: none; cursor: pointer; padding: 8px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s ease;
+  }
+  .nav-bar button:active { transform: scale(0.85); }
+  .nav-bar svg { width: 22px; height: 22px; color: #1a1a1a; }
+
+  .screen { display: none; flex-direction: column; flex: 1; min-height: 0; }
+  .screen.active { display: flex; }
+
+  .footer-note {
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 600;
+    padding: 10px 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar">
+      <div class="notch"></div>
+      <div class="time">9:41</div>
+      <div class="status-icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="6" rx="0.5"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.5"/><rect x="13.5" y="0" width="3" height="11" rx="0.5"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11c-.7 0-1.3-.6-1.3-1.3s.6-1.3 1.3-1.3 1.3.6 1.3 1.3S8.7 11 8 11zM4 7.5l1.4 1.4C6 8.3 7 7.9 8 7.9s2 .4 2.6 1l1.4-1.4C11 6.6 9.5 6 8 6s-3 .6-4 1.5zM2 5.5l1.4 1.4C4.6 5.7 6.2 5 8 5s3.4.7 4.6 1.9L14 5.5C12.4 3.9 10.3 3 8 3S3.6 3.9 2 5.5zM0 3.5l1.4 1.4C3.2 3.1 5.5 2 8 2s4.8 1.1 6.6 2.9L16 3.5C13.8 1.3 11 0 8 0S2.2 1.3 0 3.5z"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="22" height="11" rx="2.5"/><rect x="2" y="2" width="19" height="8" rx="1" fill="currentColor"/><rect x="23.5" y="4" width="1.5" height="4" rx="0.5" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="header-bar">
+        <button class="menu-icon" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <div class="header-title">Phones</div>
+        <button class="search-icon" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="screen active" id="screen-catalog">
+      <div class="content">
+        <div class="catalog" id="catalogGrid"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-details">
+      <div class="content">
+        <div class="details-page">
+          <div class="details-card">
+            <div class="product-title" id="detailsTitle">iPhone 17 Pro</div>
+            <img id="detailsImage" class="product-image"
+                 src="https://i.ibb.co/xqgBxZys/product-7766843.png"
+                 alt="iPhone">
+
+            <div class="option-section">
+              <div class="option-label">Color</div>
+              <div class="colors" id="colorPicker">
+                <div class="color-dot" data-color="navy"></div>
+                <div class="color-dot active" data-color="orange"></div>
+                <div class="color-dot" data-color="gray"></div>
+                <div class="color-dot" data-color="white"></div>
+              </div>
+            </div>
+
+            <div class="option-section">
+              <div class="option-label">SIM Card</div>
+              <div class="sims" id="simPicker">
+                <div class="sim" data-sim="yellow"></div>
+                <div class="sim active" data-sim="green"></div>
+                <div class="sim" data-sim="blue"></div>
+              </div>
+            </div>
+
+            <div class="option-section">
+              <div class="option-label">Storage</div>
+              <div class="storages" id="storagePicker">
+                <div class="storage-pill" data-storage="250GB">250GB</div>
+                <div class="storage-pill" data-storage="512GB">512GB</div>
+                <div class="storage-pill active" data-storage="1TB">1TB</div>
+              </div>
+            </div>
+
+            <button class="primary-btn" onclick="goToConfirm()">NEXT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-confirm">
+      <div class="content">
+        <div class="confirm-page">
+          <div class="order-summary">
+            <div class="order-thumb">
+              <img id="orderImage"
+                   src="https://i.ibb.co/xqgBxZys/product-7766843.png"
+                   alt="Order">
+            </div>
+            <div class="order-info">
+              <div class="order-title" id="orderTitle">iPhone 17 Pro</div>
+              <div class="order-spec" id="orderSpec">1 TB, Orange, 3 SIM</div>
+            </div>
+          </div>
+
+          <button class="form-field" id="emailField" onclick="typeIntoField('email')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+            <span class="field-text" id="emailText">Email</span>
+          </button>
+
+          <button class="form-field" id="addressField" onclick="typeIntoField('address')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
+            <span class="field-text" id="addressText">Address</span>
+          </button>
+
+          <button class="primary-btn" onclick="finishOrder()">Check it out!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-delivery">
+      <div class="content">
+        <div class="delivery-page">
+          <img class="delivery-car"
+               src="https://png.pngtree.com/png-clipart/20220930/original/pngtree-cargo-or-package-delivery-car-png-image_8643085.png"
+               alt="Delivery car">
+          <div class="road"></div>
+          <div class="delivery-text">Your phone is on the way!</div>
+          <div class="delivery-sub">Thank you for your order</div>
+          <button class="primary-btn" onclick="resetOrder()">Back to catalog</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button onclick="goBack()" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button onclick="goForward()" aria-label="Forward">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button aria-label="Share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><rect x="4" y="14" width="16" height="8" rx="2"/></svg>
+      </button>
+      <button aria-label="Bookmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v18l8-6 8 6V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/></svg>
+      </button>
+      <button aria-label="Tabs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="14" rx="2"/><path d="M8 8h12v12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">FOR ILLUSTRATION PURPOSES</div>
+
+<script>
+  const PRODUCTS = [
+    { id: 1, name: "iPhone 17",     img: "https://i.ibb.co/r2JQMRpH/product-7766786.png" },
+    { id: 2, name: "iPhone 17",     img: "https://i.ibb.co/3yYrbr7F/product-7766804.png" },
+    { id: 3, name: "iPhone 17 Pro", img: "https://i.ibb.co/xqgBxZys/product-7766843.png" },
+    { id: 4, name: "iPhone 17 Pro", img: "https://i.ibb.co/chF9Mtk3/product-7766867.png" },
+    { id: 5, name: "iPhone 17 Pro", img: "https://i.ibb.co/gLXKN46x/product-8050689.png" },
+    { id: 6, name: "iPhone 17e",    img: "https://i.ibb.co/vCwbfmtc/product-8138171.png" }
+  ];
+
+  const PRO_COLORS = {
+    navy:   "https://i.ibb.co/gLXKN46x/product-8050689.png",
+    orange: "https://i.ibb.co/xqgBxZys/product-7766843.png",
+    gray:   "https://i.ibb.co/chF9Mtk3/product-7766867.png",
+    white:  "https://i.ibb.co/chF9Mtk3/product-7766867.png"
+  };
+
+  const COLOR_NAMES = {
+    navy: "Navy",
+    orange: "Orange",
+    gray: "Silver",
+    white: "White"
+  };
+
+  let state = {
+    selectedProduct: PRODUCTS[2],
+    color: "Orange",
+    colorKey: "orange",
+    sim: "Green",
+    storage: "1TB",
+    simCount: 3,
+    email: "",
+    address: ""
+  };
+
+  const FAKE_EMAIL = "johndoe@example.com";
+  const FAKE_ADDRESS = "10th Street, Example Avenue, New York";
+
+  const grid = document.getElementById("catalogGrid");
+  PRODUCTS.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}" loading="lazy"
+           onerror="this.src='https://via.placeholder.com/200x250/f0f0f0/999?text=iPhone'">
+      <div class="name">${p.name}</div>
+    `;
+    card.addEventListener("click", () => openDetails(p));
+    grid.appendChild(card);
+  });
+
+  const screens = ["screen-catalog", "screen-details", "screen-confirm", "screen-delivery"];
+  let currentScreenIndex = 0;
+
+  function showScreen(index) {
+    screens.forEach((id, i) => {
+      document.getElementById(id).classList.toggle("active", i === index);
+    });
+    currentScreenIndex = index;
+    document.querySelectorAll(".content").forEach(c => c.scrollTop = 0);
+  }
+
+  function openDetails(product) {
+    state.selectedProduct = product;
+    document.getElementById("detailsTitle").textContent = product.name;
+
+    const isPro = product.name === "iPhone 17 Pro";
+    if (isPro) {
+      const reverseMap = {
+        "https://i.ibb.co/xqgBxZys/product-7766843.png": "orange",
+        "https://i.ibb.co/chF9Mtk3/product-7766867.png": "white",
+        "https://i.ibb.co/gLXKN46x/product-8050689.png": "navy"
+      };
+      state.colorKey = reverseMap[product.img] || "orange";
+      state.color = COLOR_NAMES[state.colorKey];
+      document.getElementById("detailsImage").src = PRO_COLORS[state.colorKey];
+      document.querySelectorAll("#colorPicker .color-dot").forEach(d => {
+        d.classList.toggle("active", d.dataset.color === state.colorKey);
+      });
+    } else {
+      document.getElementById("detailsImage").src = product.img;
+    }
+
+    showScreen(1);
+  }
+
+  function goToConfirm() {
+    document.getElementById("orderTitle").textContent = state.selectedProduct.name;
+    document.getElementById("orderSpec").textContent =
+      `${state.storage}, ${state.color}, ${state.simCount} SIM`;
+    document.getElementById("orderImage").src = document.getElementById("detailsImage").src;
+    showScreen(2);
+  }
+
+  function finishOrder() {
+    showScreen(3);
+  }
+
+  function resetOrder() {
+    state.email = "";
+    state.address = "";
+    const emailField = document.getElementById("emailField");
+    const addressField = document.getElementById("addressField");
+    const emailText = document.getElementById("emailText");
+    const addressText = document.getElementById("addressText");
+    emailField.classList.remove("filled");
+    addressField.classList.remove("filled");
+    emailText.classList.remove("typing");
+    addressText.classList.remove("typing");
+    emailText.textContent = "Email";
+    addressText.textContent = "Address";
+    showScreen(0);
+  }
+
+  function goBack() {
+    if (currentScreenIndex > 0) showScreen(currentScreenIndex - 1);
+  }
+  function goForward() {
+    if (currentScreenIndex < screens.length - 1) showScreen(currentScreenIndex + 1);
+  }
+
+  let typingInProgress = { email: false, address: false };
+
+  function typeIntoField(fieldType) {
+    if (typingInProgress[fieldType]) return;
+    if (state[fieldType]) return;
+
+    typingInProgress[fieldType] = true;
+
+    const target = fieldType === "email" ? FAKE_EMAIL : FAKE_ADDRESS;
+    const textEl = document.getElementById(fieldType === "email" ? "emailText" : "addressText");
+    const fieldEl = document.getElementById(fieldType === "email" ? "emailField" : "addressField");
+
+    textEl.textContent = "";
+    textEl.classList.add("typing");
+    fieldEl.classList.add("filled");
+
+    let i = 0;
+    const speed = 45;
+    const interval = setInterval(() => {
+      if (i < target.length) {
+        textEl.textContent += target.charAt(i);
+        i++;
+      } else {
+        clearInterval(interval);
+        textEl.classList.remove("typing");
+        state[fieldType] = target;
+        typingInProgress[fieldType] = false;
+      }
+    }, speed);
+  }
+
+  document.querySelectorAll("#colorPicker .color-dot").forEach(dot => {
+    dot.addEventListener("click", () => {
+      const isPro = state.selectedProduct.name === "iPhone 17 Pro";
+
+      document.querySelectorAll("#colorPicker .color-dot").forEach(d => d.classList.remove("active"));
+      dot.classList.add("active");
+
+      const colorKey = dot.dataset.color;
+      state.colorKey = colorKey;
+      state.color = COLOR_NAMES[colorKey];
+
+      if (isPro && PRO_COLORS[colorKey]) {
+        const img = document.getElementById("detailsImage");
+        img.classList.add("swap");
+        setTimeout(() => {
+          img.src = PRO_COLORS[colorKey];
+          img.classList.remove("swap");
+        }, 200);
+      }
+    });
+  });
+
+  const simMap = {
+    yellow: { name: "Yellow", count: 1 },
+    green:  { name: "Green",  count: 3 },
+    blue:   { name: "Blue",   count: 2 }
+  };
+  document.querySelectorAll("#simPicker .sim").forEach(s => {
+    s.addEventListener("click", () => {
+      document.querySelectorAll("#simPicker .sim").forEach(x => x.classList.remove("active"));
+      s.classList.add("active");
+      state.sim = simMap[s.dataset.sim].name;
+      state.simCount = simMap[s.dataset.sim].count;
+    });
+  });
+
+  document.querySelectorAll("#storagePicker .storage-pill").forEach(p => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#storagePicker .storage-pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active");
+      state.storage = p.dataset.storage;
+    });
+  });
+</script>
+</body>
+</html>
