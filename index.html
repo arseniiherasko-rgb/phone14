@@ -2,85 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#cfe1f8">
 <title>Phones Shop</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #b78dd6 0%, #8e6bb8 50%, #a87cc9 100%);
-    background-attachment: fixed;
-    overflow-x: hidden;
-    color: #1a1a1a;
-  }
-
-  body::before, body::after {
-    content: "";
-    position: fixed;
-    width: 380px;
-    height: 380px;
-    border-radius: 50%;
-    filter: blur(80px);
-    z-index: 0;
-    pointer-events: none;
-  }
-  body::before { background: rgba(216, 180, 240, 0.55); top: -100px; left: -100px; }
-  body::after  { background: rgba(255, 200, 230, 0.4);  bottom: -120px; right: -120px; }
-
-  .phone-frame {
-    position: relative;
     width: 100%;
-    max-width: 390px;
-    margin: 20px auto;
-    background: #1a1a1a;
-    border-radius: 48px;
-    padding: 10px;
-    box-shadow: 0 0 0 2px #2a2a2a, 0 25px 60px rgba(0,0,0,0.35), 0 10px 25px rgba(0,0,0,0.2);
-    z-index: 1;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #fff;
+    overflow: hidden;
+    color: #1a1a1a;
+    overscroll-behavior: none;
   }
 
+  /* Full-screen container */
   .phone-screen {
-    position: relative;
+    position: fixed;
+    inset: 0;
     background: #fff;
-    border-radius: 38px;
-    overflow: hidden;
-    height: 780px;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    height: 100%;
+    height: 100dvh; /* dynamic viewport height for mobile */
   }
 
-  .status-bar {
+  /* Header (with safe-area for notch) */
+  .header {
     background: #cfe1f8;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 28px;
-    font-weight: 600;
-    font-size: 15px;
-    color: #1a1a1a;
-    position: relative;
+    padding: env(safe-area-inset-top, 0) 16px 18px;
     flex-shrink: 0;
   }
-  .status-bar .time { letter-spacing: 0.3px; }
 
-  .notch {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 110px;
-    height: 32px;
-    background: #1a1a1a;
-    border-radius: 20px;
+  .header-inner {
+    padding-top: 12px;
   }
-
-  .status-icons { display: flex; align-items: center; gap: 6px; }
-  .status-icons svg { display: block; }
-
-  .header { background: #cfe1f8; padding: 8px 16px 18px; flex-shrink: 0; }
 
   .header-bar {
     background: #fff;
@@ -106,9 +67,11 @@
     overflow-y: auto;
     background: #fff;
     -webkit-overflow-scrolling: touch;
+    min-height: 0;
   }
   .content::-webkit-scrollbar { display: none; }
 
+  /* === SCREEN 1: Catalog (2x3) === */
   .catalog {
     padding: 16px 14px 14px;
     display: grid;
@@ -123,7 +86,7 @@
     border-radius: 16px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
     border: 1px solid #f0f0f0;
-    padding: 10px 8px;
+    padding: 12px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -136,21 +99,26 @@
 
   .product-card img {
     width: 100%;
-    max-width: 100px;
-    height: 110px;
+    max-width: 110px;
+    height: 70%;
     object-fit: contain;
     margin-bottom: 6px;
   }
-  .product-card .name { font-size: 13px; font-weight: 500; color: #222; text-align: center; }
+  .product-card .name { font-size: 14px; font-weight: 500; color: #222; text-align: center; }
 
-  .details-page { padding: 0 18px 20px; display: flex; flex-direction: column; }
+  /* === SCREEN 2: Details === */
+  .details-page {
+    padding: 0 18px 20px;
+    display: flex;
+    flex-direction: column;
+  }
 
   .details-card {
     background: #fff;
     border-radius: 22px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     border: 1px solid #f0f0f0;
-    padding: 18px 22px 22px;
+    padding: 22px 22px 26px;
     margin-top: 30px;
     display: flex;
     flex-direction: column;
@@ -158,35 +126,35 @@
   }
 
   .details-card .product-title {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 600;
     color: #1a1a1a;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
     font-style: italic;
     letter-spacing: 0.3px;
   }
 
   .details-card .product-image {
-    width: 180px;
-    height: 180px;
+    width: 200px;
+    height: 200px;
     object-fit: contain;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
     transition: opacity 0.25s ease, transform 0.3s ease;
   }
   .details-card .product-image.swap { opacity: 0; transform: scale(0.95); }
 
-  .option-section { width: 100%; margin-bottom: 12px; }
+  .option-section { width: 100%; margin-bottom: 14px; }
 
   .option-label {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: #1a1a1a;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .colors { display: flex; gap: 14px; }
   .color-dot {
-    width: 34px; height: 34px;
+    width: 36px; height: 36px;
     border-radius: 50%;
     cursor: pointer;
     border: 3px solid transparent;
@@ -201,7 +169,7 @@
 
   .sims { display: flex; gap: 14px; }
   .sim {
-    width: 54px; height: 42px;
+    width: 56px; height: 44px;
     border-radius: 8px;
     cursor: pointer;
     border: 2px solid transparent;
@@ -239,7 +207,7 @@
 
   .storages { display: flex; gap: 12px; }
   .storage-pill {
-    padding: 9px 16px;
+    padding: 10px 18px;
     border-radius: 999px;
     border: 1.5px solid #e0e0e0;
     background: #fff;
@@ -256,16 +224,16 @@
   }
 
   .primary-btn {
-    margin-top: 20px;
+    margin-top: 22px;
     width: 90%;
     align-self: center;
     background: #cfe1f8;
     border: none;
     border-radius: 14px;
-    padding: 15px;
-    font-size: 17px;
+    padding: 16px;
+    font-size: 18px;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     color: #1a1a1a;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -274,17 +242,22 @@
   }
   .primary-btn:active { transform: scale(0.98); background: #b8d2f0; }
 
-  .confirm-page { padding: 24px 22px 20px; display: flex; flex-direction: column; }
+  /* === SCREEN 3: Confirm === */
+  .confirm-page {
+    padding: 28px 22px 20px;
+    display: flex;
+    flex-direction: column;
+  }
 
   .order-summary {
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 40px;
+    margin-bottom: 50px;
   }
 
   .order-thumb {
-    width: 100px; height: 100px;
+    width: 110px; height: 110px;
     background: #f0f4fb;
     border-radius: 14px;
     display: flex;
@@ -292,10 +265,10 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .order-thumb img { width: 80px; height: 80px; object-fit: contain; }
+  .order-thumb img { width: 90px; height: 90px; object-fit: contain; }
 
-  .order-info .order-title { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
-  .order-info .order-spec  { font-size: 13px; color: #666; line-height: 1.5; }
+  .order-info .order-title { font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .order-info .order-spec  { font-size: 14px; color: #666; line-height: 1.5; }
 
   .form-field {
     display: flex;
@@ -303,7 +276,7 @@
     gap: 12px;
     border: 1.5px solid #e8e8e8;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 16px;
     margin-bottom: 14px;
     transition: border-color 0.2s ease, background 0.2s ease;
     cursor: pointer;
@@ -338,8 +311,9 @@
     50.01%, 100% { opacity: 0; }
   }
 
-  .confirm-page .primary-btn { margin-top: 30px; }
+  .confirm-page .primary-btn { margin-top: 36px; }
 
+  /* === SCREEN 4: Delivery === */
   .delivery-page {
     padding: 30px 22px;
     display: flex;
@@ -351,7 +325,8 @@
   }
 
   .delivery-car {
-    width: 260px;
+    width: 280px;
+    max-width: 80%;
     height: auto;
     margin-bottom: 20px;
     animation: carBounce 1.2s ease-in-out infinite;
@@ -367,9 +342,10 @@
 
   .road {
     width: 240px;
+    max-width: 70%;
     height: 4px;
     background: repeating-linear-gradient(90deg, #cfe1f8 0 14px, transparent 14px 28px);
-    margin-bottom: 28px;
+    margin-bottom: 32px;
     border-radius: 2px;
     animation: roadMove 0.8s linear infinite;
   }
@@ -379,28 +355,29 @@
   }
 
   .delivery-text {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 600;
     color: #1a1a1a;
     margin-bottom: 10px;
     letter-spacing: 0.3px;
   }
   .delivery-sub {
-    font-size: 14px;
+    font-size: 15px;
     color: #777;
-    margin-bottom: 30px;
+    margin-bottom: 36px;
   }
   .delivery-page .primary-btn { margin-top: 0; width: 80%; }
 
+  /* Bottom nav (with safe-area for home indicator) */
   .nav-bar {
     background: #cfe1f8;
-    height: 60px;
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding: 0 14px;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0));
     flex-shrink: 0;
     border-top: 1px solid rgba(0,0,0,0.04);
+    min-height: 60px;
   }
   .nav-bar button {
     background: none; border: none; cursor: pointer; padding: 8px;
@@ -408,21 +385,10 @@
     transition: transform 0.15s ease;
   }
   .nav-bar button:active { transform: scale(0.85); }
-  .nav-bar svg { width: 22px; height: 22px; color: #1a1a1a; }
+  .nav-bar svg { width: 24px; height: 24px; color: #1a1a1a; }
 
   .screen { display: none; flex-direction: column; flex: 1; min-height: 0; }
   .screen.active { display: flex; }
-
-  .footer-note {
-    text-align: center;
-    color: rgba(255,255,255,0.85);
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 600;
-    padding: 10px 0 24px;
-    position: relative;
-    z-index: 1;
-  }
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(8px); }
@@ -433,19 +399,10 @@
 </head>
 <body>
 
-<div class="phone-frame">
-  <div class="phone-screen">
-    <div class="status-bar">
-      <div class="notch"></div>
-      <div class="time">9:41</div>
-      <div class="status-icons">
-        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="6" rx="0.5"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.5"/><rect x="13.5" y="0" width="3" height="11" rx="0.5"/></svg>
-        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11c-.7 0-1.3-.6-1.3-1.3s.6-1.3 1.3-1.3 1.3.6 1.3 1.3S8.7 11 8 11zM4 7.5l1.4 1.4C6 8.3 7 7.9 8 7.9s2 .4 2.6 1l1.4-1.4C11 6.6 9.5 6 8 6s-3 .6-4 1.5zM2 5.5l1.4 1.4C4.6 5.7 6.2 5 8 5s3.4.7 4.6 1.9L14 5.5C12.4 3.9 10.3 3 8 3S3.6 3.9 2 5.5zM0 3.5l1.4 1.4C3.2 3.1 5.5 2 8 2s4.8 1.1 6.6 2.9L16 3.5C13.8 1.3 11 0 8 0S2.2 1.3 0 3.5z"/></svg>
-        <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="22" height="11" rx="2.5"/><rect x="2" y="2" width="19" height="8" rx="1" fill="currentColor"/><rect x="23.5" y="4" width="1.5" height="4" rx="0.5" fill="currentColor"/></svg>
-      </div>
-    </div>
-
-    <div class="header">
+<div class="phone-screen">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-inner">
       <div class="header-bar">
         <button class="menu-icon" aria-label="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -456,121 +413,124 @@
         </button>
       </div>
     </div>
+  </div>
 
-    <div class="screen active" id="screen-catalog">
-      <div class="content">
-        <div class="catalog" id="catalogGrid"></div>
-      </div>
-    </div>
-
-    <div class="screen" id="screen-details">
-      <div class="content">
-        <div class="details-page">
-          <div class="details-card">
-            <div class="product-title" id="detailsTitle">iPhone 17 Pro</div>
-            <img id="detailsImage" class="product-image"
-                 src="https://i.ibb.co/xqgBxZys/product-7766843.png"
-                 alt="iPhone">
-
-            <div class="option-section">
-              <div class="option-label">Color</div>
-              <div class="colors" id="colorPicker">
-                <div class="color-dot" data-color="navy"></div>
-                <div class="color-dot active" data-color="orange"></div>
-                <div class="color-dot" data-color="gray"></div>
-                <div class="color-dot" data-color="white"></div>
-              </div>
-            </div>
-
-            <div class="option-section">
-              <div class="option-label">SIM Card</div>
-              <div class="sims" id="simPicker">
-                <div class="sim" data-sim="yellow"></div>
-                <div class="sim active" data-sim="green"></div>
-                <div class="sim" data-sim="blue"></div>
-              </div>
-            </div>
-
-            <div class="option-section">
-              <div class="option-label">Storage</div>
-              <div class="storages" id="storagePicker">
-                <div class="storage-pill" data-storage="250GB">250GB</div>
-                <div class="storage-pill" data-storage="512GB">512GB</div>
-                <div class="storage-pill active" data-storage="1TB">1TB</div>
-              </div>
-            </div>
-
-            <button class="primary-btn" onclick="goToConfirm()">NEXT</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="screen" id="screen-confirm">
-      <div class="content">
-        <div class="confirm-page">
-          <div class="order-summary">
-            <div class="order-thumb">
-              <img id="orderImage"
-                   src="https://i.ibb.co/xqgBxZys/product-7766843.png"
-                   alt="Order">
-            </div>
-            <div class="order-info">
-              <div class="order-title" id="orderTitle">iPhone 17 Pro</div>
-              <div class="order-spec" id="orderSpec">1 TB, Orange, 3 SIM</div>
-            </div>
-          </div>
-
-          <button class="form-field" id="emailField" onclick="typeIntoField('email')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
-            <span class="field-text" id="emailText">Email</span>
-          </button>
-
-          <button class="form-field" id="addressField" onclick="typeIntoField('address')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
-            <span class="field-text" id="addressText">Address</span>
-          </button>
-
-          <button class="primary-btn" onclick="finishOrder()">Check it out!</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="screen" id="screen-delivery">
-      <div class="content">
-        <div class="delivery-page">
-          <img class="delivery-car"
-               src="https://png.pngtree.com/png-clipart/20220930/original/pngtree-cargo-or-package-delivery-car-png-image_8643085.png"
-               alt="Delivery car">
-          <div class="road"></div>
-          <div class="delivery-text">Your phone is on the way!</div>
-          <div class="delivery-sub">Thank you for your order</div>
-          <button class="primary-btn" onclick="resetOrder()">Back to catalog</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="nav-bar">
-      <button onclick="goBack()" aria-label="Back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <button onclick="goForward()" aria-label="Forward">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-      <button aria-label="Share">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><rect x="4" y="14" width="16" height="8" rx="2"/></svg>
-      </button>
-      <button aria-label="Bookmarks">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v18l8-6 8 6V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/></svg>
-      </button>
-      <button aria-label="Tabs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="14" rx="2"/><path d="M8 8h12v12"/></svg>
-      </button>
+  <!-- SCREEN 1: Catalog -->
+  <div class="screen active" id="screen-catalog">
+    <div class="content">
+      <div class="catalog" id="catalogGrid"></div>
     </div>
   </div>
-</div>
 
-<div class="footer-note">FOR ILLUSTRATION PURPOSES</div>
+  <!-- SCREEN 2: Details -->
+  <div class="screen" id="screen-details">
+    <div class="content">
+      <div class="details-page">
+        <div class="details-card">
+          <div class="product-title" id="detailsTitle">iPhone 17 Pro</div>
+          <img id="detailsImage" class="product-image"
+               src="https://i.ibb.co/xqgBxZys/product-7766843.png"
+               alt="iPhone">
+
+          <div class="option-section">
+            <div class="option-label">Color</div>
+            <div class="colors" id="colorPicker">
+              <div class="color-dot" data-color="navy"></div>
+              <div class="color-dot active" data-color="orange"></div>
+              <div class="color-dot" data-color="gray"></div>
+              <div class="color-dot" data-color="white"></div>
+            </div>
+          </div>
+
+          <div class="option-section">
+            <div class="option-label">SIM Card</div>
+            <div class="sims" id="simPicker">
+              <div class="sim" data-sim="yellow"></div>
+              <div class="sim active" data-sim="green"></div>
+              <div class="sim" data-sim="blue"></div>
+            </div>
+          </div>
+
+          <div class="option-section">
+            <div class="option-label">Storage</div>
+            <div class="storages" id="storagePicker">
+              <div class="storage-pill" data-storage="250GB">250GB</div>
+              <div class="storage-pill" data-storage="512GB">512GB</div>
+              <div class="storage-pill active" data-storage="1TB">1TB</div>
+            </div>
+          </div>
+
+          <button class="primary-btn" onclick="goToConfirm()">NEXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Confirm -->
+  <div class="screen" id="screen-confirm">
+    <div class="content">
+      <div class="confirm-page">
+        <div class="order-summary">
+          <div class="order-thumb">
+            <img id="orderImage"
+                 src="https://i.ibb.co/xqgBxZys/product-7766843.png"
+                 alt="Order">
+          </div>
+          <div class="order-info">
+            <div class="order-title" id="orderTitle">iPhone 17 Pro</div>
+            <div class="order-spec" id="orderSpec">1 TB, Orange, 3 SIM</div>
+          </div>
+        </div>
+
+        <button class="form-field" id="emailField" onclick="typeIntoField('email')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+          <span class="field-text" id="emailText">Email</span>
+        </button>
+
+        <button class="form-field" id="addressField" onclick="typeIntoField('address')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
+          <span class="field-text" id="addressText">Address</span>
+        </button>
+
+        <button class="primary-btn" onclick="finishOrder()">Check it out!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: Delivery -->
+  <div class="screen" id="screen-delivery">
+    <div class="content">
+      <div class="delivery-page">
+        <img class="delivery-car"
+             src="https://png.pngtree.com/png-clipart/20220930/original/pngtree-cargo-or-package-delivery-car-png-image_8643085.png"
+             alt="Delivery car">
+        <div class="road"></div>
+        <div class="delivery-text">Your phone is on the way!</div>
+        <div class="delivery-sub">Thank you for your order</div>
+        <button class="primary-btn" onclick="resetOrder()">Back to catalog</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="nav-bar">
+    <button onclick="goBack()" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button onclick="goForward()" aria-label="Forward">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button aria-label="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><rect x="4" y="14" width="16" height="8" rx="2"/></svg>
+    </button>
+    <button aria-label="Bookmarks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v18l8-6 8 6V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/></svg>
+    </button>
+    <button aria-label="Tabs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="14" rx="2"/><path d="M8 8h12v12"/></svg>
+    </button>
+  </div>
+</div>
 
 <script>
   const PRODUCTS = [
